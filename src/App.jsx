@@ -167,6 +167,7 @@ function App() {
 
   const saveProject = async (e) => {
     e.preventDefault();
+    alert("Save Project clicked!");
     try {
       const id = projectForm._id || projectForm.id;
       const response = await fetch(id ? `${PROJECT_API}/${id}` : PROJECT_API, {
