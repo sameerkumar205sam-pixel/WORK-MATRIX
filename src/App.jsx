@@ -1,8 +1,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-const PROJECT_API = "http://localhost:5000/api/projects";
-const TASK_API = "http://localhost:5000/api/tasks";
+const API_BASE_URL = "https://work-matrix-backend.onrender.com";
+const PROJECT_API = `${API_BASE_URL}/api/projects`;
+const TASK_API = `${API_BASE_URL}/api/tasks`;
 
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');

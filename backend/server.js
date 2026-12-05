@@ -6,36 +6,40 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 
 const app = express();
+const PORT = 5000;
 
 app.use(cors());
 app.use(express.json());
 
-// Home route
+// Request logger
+app.use((req, res, next) => {
+  console.log("REQUEST RECEIVED:", req.method, req.url);
+  next();
+});
+
+// Test routes
 app.get("/", (req, res) => {
-  res.send("WorkSpace Backend is Running!");
+  res.send("Work Matrix Backend is Running!");
 });
 
-// Task routes
-const taskRoutes = require("./routes/taskRoutes");
-const projectRoutes = require("./routes/projectRoutes");
-app.use("/api/projects", projectRoutes);
-app.use("/api/tasks", taskRoutes);
-app.get("/api/tasks-test", (req, res) => {
-  res.send("Task route is working!");
+app.get("/test", (req, res) => {
+  res.send("TEST OK");
 });
 
-const PORT = 5000;
+// API routes
+app.use("/api/projects", require("./routes/projectRoutes"));
+app.use("/api/tasks", require("./routes/taskRoutes"));
 
-// Connect MongoDB and start server
+// MongoDB connection
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
     console.log("MongoDB Connected Successfully!");
+    console.log("Connected Database:", mongoose.connection.name);
 
-    app.listen(PORT, () => {
+    app.listen(PORT, "127.0.0.1", () => {
       console.log(`Server running on port ${PORT}`);
     });
   })
   .catch((error) => {
     console.error("MongoDB Connection Failed:", error.message);
   });
-

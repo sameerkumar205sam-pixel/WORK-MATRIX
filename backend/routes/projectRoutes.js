@@ -1,49 +1,62 @@
+
 const express = require("express");
 const router = express.Router();
 const Project = require("../models/Project");
 
-// Get all projects
+// GET: All projects
 router.get("/", async (req, res) => {
   try {
     const projects = await Project.find().sort({ createdAt: -1 });
-    res.json(projects);
+    res.status(200).json(projects);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Error fetching projects" });
+    console.error("GET PROJECT ERROR:", error);
+    res.status(500).json({ message: error.message });
   }
 });
 
-// Create project
+// POST: Create project
 router.post("/", async (req, res) => {
   try {
-    const { name, description, deadline } = req.body;
+    const { name, description, deadline, status } = req.body;
 
-    if (!name || !name.trim()) {
-      return res.status(400).json({ message: "Project name is required" });
+    if (!name || typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        message: "Project name is required"
+      });
     }
 
-    const project = await Project.create({
+    const project = new Project({
       name: name.trim(),
       description: description || "",
-      deadline: deadline || null
+      deadline: deadline || null,
+      status: status || "Not Started"
     });
 
-    res.status(201).json(project);
+    const savedProject = await project.save();
+
+    console.log("PROJECT SAVED:", savedProject._id);
+
+    res.status(201).json(savedProject);
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Error creating project" });
+    console.error("PROJECT CREATE ERROR:", error);
+    res.status(500).json({
+      message: error.message
+    });
   }
 });
 
-// Update project
+// PUT: Update project
 router.put("/:id", async (req, res) => {
   try {
     const { name, description, deadline, status } = req.body;
     const updates = {};
 
     if (name !== undefined) {
-      if (!name.trim()) {
-        return res.status(400).json({ message: "Project name cannot be empty" });
+      if (typeof name !== "string" || !name.trim()) {
+        return res.status(400).json({
+          message: "Project name cannot be empty"
+        });
       }
       updates.name = name.trim();
     }
@@ -59,29 +72,41 @@ router.put("/:id", async (req, res) => {
     );
 
     if (!project) {
-      return res.status(404).json({ message: "Project not found" });
+      return res.status(404).json({
+        message: "Project not found"
+      });
     }
 
-    res.json(project);
+    res.status(200).json(project);
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Error updating project" });
+    console.error("UPDATE PROJECT ERROR:", error);
+    res.status(500).json({
+      message: error.message
+    });
   }
 });
 
-// Delete project
+// DELETE: Delete project
 router.delete("/:id", async (req, res) => {
   try {
     const project = await Project.findByIdAndDelete(req.params.id);
 
     if (!project) {
-      return res.status(404).json({ message: "Project not found" });
+      return res.status(404).json({
+        message: "Project not found"
+      });
     }
 
-    res.json({ message: "Project deleted successfully" });
+    res.status(200).json({
+      message: "Project deleted successfully"
+    });
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Error deleting project" });
+    console.error("DELETE PROJECT ERROR:", error);
+    res.status(500).json({
+      message: error.message
+    });
   }
 });
 
